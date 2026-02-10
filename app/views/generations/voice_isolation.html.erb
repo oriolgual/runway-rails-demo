@@ -1,0 +1,46 @@
+<div class="max-w-2xl mx-auto">
+  <%= link_to "← Back", root_path, class: "text-slate-400 hover:text-white mb-6 inline-block" %>
+
+  <div class="bg-slate-800 rounded-lg border border-slate-700 p-8">
+    <h2 class="text-3xl font-bold mb-2">Voice Isolation</h2>
+    <p class="text-slate-400 mb-8">Extract and isolate voices from background audio or music</p>
+
+    <%= form_with model: @generation, url: generations_path, method: :post, local: true, class: "space-y-6" do |f| %>
+      <%= f.hidden_field :generation_type %>
+
+      <div>
+        <label class="block text-sm font-medium mb-2">Audio Source *</label>
+        <div class="space-y-4">
+          <div>
+            <label class="text-xs text-slate-400 mb-1 block">Upload Audio</label>
+            <%= f.file_field :audio_file,
+                accept: "audio/mpeg,audio/wav,audio/ogg,video/mp4,video/webm",
+                class: "w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 text-slate-400" %>
+          </div>
+          <div class="text-center text-slate-500">or</div>
+          <div>
+            <label class="text-xs text-slate-400 mb-1 block">Audio URL</label>
+            <%= f.text_field :audio_uri,
+                placeholder: "https://example.com/audio.mp3 or https://example.com/video.mp4",
+                class: "w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 text-white placeholder-slate-500" %>
+            <p class="text-xs text-slate-500 mt-1">Required if no file is uploaded</p>
+            <p class="text-xs text-slate-400 mt-2">Supports audio files (MP3, WAV) and video files (MP4, MOV)</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium mb-2">Model</label>
+        <%= f.select :model,
+            [["Eleven Voice Isolation", "eleven_voice_isolation"]],
+            { selected: "eleven_voice_isolation" },
+            { disabled: true, class: "w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg focus:border-red-500 focus:outline-none opacity-50 cursor-not-allowed" } %>
+      </div>
+
+      <div class="pt-4">
+        <%= f.submit "Isolate Voice",
+            class: "w-full bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white font-bold py-3 px-6 rounded-lg transition cursor-pointer" %>
+      </div>
+    <% end %>
+  </div>
+</div>

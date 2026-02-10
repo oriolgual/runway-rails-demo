@@ -1,0 +1,53 @@
+<div class="max-w-2xl mx-auto">
+  <%= link_to "← Back", root_path, class: "text-slate-400 hover:text-white mb-6 inline-block" %>
+
+  <div class="bg-slate-800 rounded-lg border border-slate-700 p-8">
+    <h2 class="text-3xl font-bold mb-2">Image-to-Video Generation</h2>
+    <p class="text-slate-400 mb-8">Turn images into animated videos</p>
+
+    <%= form_with model: @generation, url: generations_path, method: :post, local: true, class: "space-y-6" do |f| %>
+      <%= f.hidden_field :generation_type %>
+
+      <div>
+        <label class="block text-sm font-medium mb-2">Image Source *</label>
+        <div class="space-y-4">
+          <div>
+            <label class="text-xs text-slate-400 mb-1 block">Upload Image</label>
+            <%= f.file_field :image_file,
+                accept: "image/jpeg,image/png,image/webp",
+                class: "w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 text-slate-400" %>
+          </div>
+          <div class="text-center text-slate-500">or</div>
+          <div>
+            <label class="text-xs text-slate-400 mb-1 block">Image URL</label>
+            <%= f.text_field :prompt_image,
+                placeholder: "https://example.com/image.jpg",
+                class: "w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 text-white placeholder-slate-500" %>
+            <p class="text-xs text-slate-500 mt-1">Required if no file is uploaded</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium mb-2">Prompt Text (Optional)</label>
+        <%= f.text_area :prompt_text,
+            placeholder: "Describe what should happen in the video animation...",
+            rows: 3,
+            class: "w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 text-white placeholder-slate-500" %>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium mb-2">Model</label>
+        <%= f.select :model,
+            [["Gen4 Turbo", "gen4_turbo"], ["Gen3", "gen3"]],
+            { selected: "gen4_turbo" },
+            class: "w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg focus:border-red-500 focus:outline-none" %>
+      </div>
+
+      <div class="pt-4">
+        <%= f.submit "Generate Video",
+            class: "w-full bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white font-bold py-3 px-6 rounded-lg transition cursor-pointer" %>
+      </div>
+    <% end %>
+  </div>
+</div>

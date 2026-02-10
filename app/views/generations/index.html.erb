@@ -1,0 +1,102 @@
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+  <!-- Generation Methods Grid -->
+  <div class="lg:col-span-2">
+    <div class="mb-8">
+      <h2 class="text-3xl font-bold mb-2">Create Generations</h2>
+      <p class="text-slate-400">Choose a generation method to get started</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <a href="<%= text_to_video_generations_path %>" class="block p-6 bg-slate-800 rounded-lg border border-slate-700 hover:border-red-500 hover:bg-slate-700 transition cursor-pointer">
+        <div class="text-2xl mb-2">🎥</div>
+        <h3 class="font-bold text-lg">Text-to-Video</h3>
+        <p class="text-sm text-slate-400 mt-1">Generate videos from text descriptions</p>
+      </a>
+
+      <a href="<%= image_to_video_generations_path %>" class="block p-6 bg-slate-800 rounded-lg border border-slate-700 hover:border-red-500 hover:bg-slate-700 transition cursor-pointer">
+        <div class="text-2xl mb-2">🖼️</div>
+        <h3 class="font-bold text-lg">Image-to-Video</h3>
+        <p class="text-sm text-slate-400 mt-1">Animate images into videos</p>
+      </a>
+
+      <a href="<%= character_performance_generations_path %>" class="block p-6 bg-slate-800 rounded-lg border border-slate-700 hover:border-red-500 hover:bg-slate-700 transition cursor-pointer">
+        <div class="text-2xl mb-2">🎭</div>
+        <h3 class="font-bold text-lg">Character Performance</h3>
+        <p class="text-sm text-slate-400 mt-1">Apply movements to characters</p>
+      </a>
+
+      <a href="<%= sound_effect_generations_path %>" class="block p-6 bg-slate-800 rounded-lg border border-slate-700 hover:border-red-500 hover:bg-slate-700 transition cursor-pointer">
+        <div class="text-2xl mb-2">🔊</div>
+        <h3 class="font-bold text-lg">Sound Effect</h3>
+        <p class="text-sm text-slate-400 mt-1">Generate sound effects from text</p>
+      </a>
+
+      <a href="<%= speech_to_speech_generations_path %>" class="block p-6 bg-slate-800 rounded-lg border border-slate-700 hover:border-red-500 hover:bg-slate-700 transition cursor-pointer">
+        <div class="text-2xl mb-2">🗣️</div>
+        <h3 class="font-bold text-lg">Speech-to-Speech</h3>
+        <p class="text-sm text-slate-400 mt-1">Change voices in audio</p>
+      </a>
+
+      <a href="<%= text_to_speech_generations_path %>" class="block p-6 bg-slate-800 rounded-lg border border-slate-700 hover:border-red-500 hover:bg-slate-700 transition cursor-pointer">
+        <div class="text-2xl mb-2">📢</div>
+        <h3 class="font-bold text-lg">Text-to-Speech</h3>
+        <p class="text-sm text-slate-400 mt-1">Generate speech from text</p>
+      </a>
+
+      <a href="<%= voice_dubbing_generations_path %>" class="block p-6 bg-slate-800 rounded-lg border border-slate-700 hover:border-red-500 hover:bg-slate-700 transition cursor-pointer">
+        <div class="text-2xl mb-2">🌍</div>
+        <h3 class="font-bold text-lg">Voice Dubbing</h3>
+        <p class="text-sm text-slate-400 mt-1">Dub audio to different languages</p>
+      </a>
+
+      <a href="<%= voice_isolation_generations_path %>" class="block p-6 bg-slate-800 rounded-lg border border-slate-700 hover:border-red-500 hover:bg-slate-700 transition cursor-pointer">
+        <div class="text-2xl mb-2">🎙️</div>
+        <h3 class="font-bold text-lg">Voice Isolation</h3>
+        <p class="text-sm text-slate-400 mt-1">Extract voices from audio</p>
+      </a>
+    </div>
+  </div>
+
+  <!-- Recent Generations Sidebar -->
+  <div class="lg:col-span-1">
+    <div class="sticky top-24">
+      <h3 class="text-2xl font-bold mb-4">Recent Generations</h3>
+
+      <% if @generations.any? %>
+        <div class="space-y-3 max-h-[600px] overflow-y-auto">
+          <% @generations.each do |generation| %>
+            <div class="p-4 bg-slate-800 rounded-lg border border-slate-700">
+              <div class="flex items-start justify-between mb-2">
+                <div>
+                  <p class="font-semibold text-sm"><%= generation.type_label %></p>
+                  <p class="text-xs text-slate-400"><%= time_ago_in_words(generation.created_at) %> ago</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 mb-2">
+                <span class="text-xs px-2 py-1 rounded <%= generation.status == 'succeeded' ? 'bg-green-900 text-green-200' : generation.status == 'failed' ? 'bg-red-900 text-red-200' : generation.status == 'processing' ? 'bg-blue-900 text-blue-200' : 'bg-slate-700 text-slate-300' %>">
+                  <%= generation.status.upcase %>
+                </span>
+              </div>
+
+              <% if generation.succeeded? && generation.generation_result&.output %>
+                <p class="text-xs text-green-300">✓ Complete</p>
+              <% elsif generation.failed? %>
+                <p class="text-xs text-red-300">✗ <%= generation.generation_result&.failure || 'Failed' %></p>
+              <% elsif generation.status == 'processing' %>
+                <p class="text-xs text-blue-300">⏳ Polling...</p>
+              <% else %>
+                <p class="text-xs text-slate-400">ID: <%= generation.runway_task_id %></p>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="p-4 bg-slate-800 rounded-lg border border-slate-700 text-center text-slate-400">
+          <p>No generations yet</p>
+          <p class="text-xs mt-2">Create one to get started →</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,34 @@
+<div class="max-w-2xl mx-auto">
+  <%= link_to "← Back", root_path, class: "text-slate-400 hover:text-white mb-6 inline-block" %>
+
+  <div class="bg-slate-800 rounded-lg border border-slate-700 p-8">
+    <h2 class="text-3xl font-bold mb-2">Sound Effect Generation</h2>
+    <p class="text-slate-400 mb-8">Generate sound effects from text descriptions</p>
+
+    <%= form_with model: @generation, url: generations_path, method: :post, local: true, class: "space-y-6" do |f| %>
+      <%= f.hidden_field :generation_type %>
+
+      <div>
+        <label class="block text-sm font-medium mb-2">Sound Description *</label>
+        <%= f.text_area :prompt_text,
+            placeholder: "Describe the sound effect you want (e.g., 'dog barking', 'thunder sound', 'car engine')...",
+            rows: 4,
+            required: true,
+            class: "w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 text-white placeholder-slate-500" %>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium mb-2">Model</label>
+        <%= f.select :model,
+            [["Eleven Text to Sound v2", "eleven_text_to_sound_v2"]],
+            { selected: "eleven_text_to_sound_v2" },
+            { disabled: true, class: "w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg focus:border-red-500 focus:outline-none opacity-50 cursor-not-allowed" } %>
+      </div>
+
+      <div class="pt-4">
+        <%= f.submit "Generate Sound",
+            class: "w-full bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white font-bold py-3 px-6 rounded-lg transition cursor-pointer" %>
+      </div>
+    <% end %>
+  </div>
+</div>

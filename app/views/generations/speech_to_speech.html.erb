@@ -1,0 +1,55 @@
+<div class="max-w-2xl mx-auto">
+  <%= link_to "← Back", root_path, class: "text-slate-400 hover:text-white mb-6 inline-block" %>
+
+  <div class="bg-slate-800 rounded-lg border border-slate-700 p-8">
+    <h2 class="text-3xl font-bold mb-2">Speech-to-Speech</h2>
+    <p class="text-slate-400 mb-8">Change voices in audio or video while preserving the content</p>
+
+    <%= form_with model: @generation, url: generations_path, method: :post, local: true, class: "space-y-6" do |f| %>
+      <%= f.hidden_field :generation_type %>
+
+      <div>
+        <label class="block text-sm font-medium mb-2">Audio/Video Source *</label>
+        <div class="space-y-4">
+          <div>
+            <label class="text-xs text-slate-400 mb-1 block">Upload Media</label>
+            <%= f.file_field :media_file,
+                accept: "audio/mpeg,audio/wav,audio/ogg,video/mp4,video/webm",
+                class: "w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 text-slate-400" %>
+          </div>
+          <div class="text-center text-slate-500">or</div>
+          <div>
+            <label class="text-xs text-slate-400 mb-1 block">Media URL</label>
+            <%= f.text_field :media,
+                placeholder: "https://example.com/audio.mp3 or https://example.com/video.mp4",
+                class: "w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 text-white placeholder-slate-500" %>
+            <p class="text-xs text-slate-500 mt-1">Required if no file is uploaded</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-2">Target Voice</label>
+          <%= f.select :voice,
+              [["Male", "male"], ["Female", "female"]],
+              { selected: "male" },
+              class: "w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg focus:border-red-500 focus:outline-none" %>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-2">Model</label>
+          <%= f.select :model,
+              [["Eleven Multilingual STS v2", "eleven_multilingual_sts_v2"]],
+              { selected: "eleven_multilingual_sts_v2" },
+              { disabled: true, class: "w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg focus:border-red-500 focus:outline-none opacity-50 cursor-not-allowed" } %>
+        </div>
+      </div>
+
+      <div class="pt-4">
+        <%= f.submit "Transform Speech",
+            class: "w-full bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white font-bold py-3 px-6 rounded-lg transition cursor-pointer" %>
+      </div>
+    <% end %>
+  </div>
+</div>
