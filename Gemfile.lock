@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/oriolgual/runway-rails.git
-  revision: 0867f366c45502ee662ece3d814cca114b8a4253
+  revision: bcffe5ba848eb5f1d10c2edc8dd5db7563c12826
   branch: main
   specs:
     runway-rails (0.1.0)

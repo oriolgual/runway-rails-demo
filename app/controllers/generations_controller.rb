@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class GenerationsController < ApplicationController
-  before_action :setup_runway_rails, only: [ :create ]
-
   def index
     @generations = Generation.recent.limit(50)
   end
@@ -139,10 +137,6 @@ class GenerationsController < ApplicationController
   end
 
   private
-
-  def setup_runway_rails
-    RunwayOnRails.configure_callbacks
-  end
 
   def generation_params
     params.require(:generation).permit(
