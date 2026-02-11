@@ -3,6 +3,7 @@
 class Generation < ApplicationRecord
   has_one :generation_result, dependent: :destroy
   has_one :async_task,
+          class_name: "RunwayML::AsyncTask",
           foreign_key: :runway_task_id,
           primary_key: :runway_task_id
 

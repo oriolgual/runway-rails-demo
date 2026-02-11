@@ -1,0 +1,140 @@
+<div class="max-w-6xl mx-auto"
+     data-controller="generation-status"
+     data-generation-status-generation-id-value="<%= @generation.id %>"
+     data-generation-status-status-value="<%= @generation.status %>"
+     data-generation-status-generation-type-value="<%= @generation.generation_type %>">
+  <div class="mb-6">
+    <%= link_to "← Back to Generations", root_path, class: "text-blue-400 hover:text-blue-300 text-sm" %>
+  </div>
+
+  <div class="bg-slate-800 rounded-lg border border-slate-700 p-6">
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-100 mb-2">
+          <%= @generation.generation_type.titleize %>
+        </h1>
+        <p class="text-sm text-slate-400">
+          Task ID: <%= @generation.runway_task_id %>
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span data-generation-status-target="status" class="text-xs px-3 py-1 rounded <%= @generation.status == 'succeeded' ? 'bg-green-900 text-green-200' : @generation.status == 'failed' ? 'bg-red-900 text-red-200' : @generation.status == 'processing' ? 'bg-blue-900 text-blue-200' : 'bg-slate-700 text-slate-300' %>">
+          <%= @generation.status.upcase %>
+        </span>
+      </div>
+    </div>
+
+    <div data-generation-status-target="output">
+      <% if @generation.succeeded? && @generation.async_task&.output.present? %>
+      <div class="mb-6">
+        <h2 class="text-lg font-semibold text-slate-200 mb-4">Output</h2>
+
+        <% output = @generation.async_task.output %>
+        <% if output.is_a?(Array) %>
+          <% output.each_with_index do |url, index| %>
+            <div class="mb-4">
+              <% if @generation.generation_type.in?(['text_to_video', 'image_to_video', 'character_performance']) %>
+                <video controls class="w-full rounded-lg bg-black max-h-[600px]">
+                  <source src="<%= url %>" type="video/mp4">
+                  Your browser does not support the video tag.
+                </video>
+              <% elsif @generation.generation_type.in?(['sound_effect', 'speech_to_speech', 'text_to_speech', 'voice_dubbing', 'voice_isolation']) %>
+                <audio controls class="w-full">
+                  <source src="<%= url %>" type="audio/mpeg">
+                  Your browser does not support the audio tag.
+                </audio>
+              <% else %>
+                <a href="<%= url %>" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:text-blue-300 break-all">
+                  <%= url %>
+                </a>
+              <% end %>
+
+              <div class="mt-2">
+                <a href="<%= url %>" download class="text-sm text-slate-400 hover:text-slate-300">
+                  ⬇ Download
+                </a>
+              </div>
+            </div>
+          <% end %>
+        <% elsif output.is_a?(Hash) && output['url'] %>
+          <% url = output['url'] %>
+          <div class="mb-4">
+            <% if @generation.generation_type.in?(['text_to_video', 'image_to_video', 'character_performance']) %>
+              <video controls class="w-full rounded-lg bg-black max-h-[600px]">
+                <source src="<%= url %>" type="video/mp4">
+                Your browser does not support the video tag.
+              </video>
+            <% elsif @generation.generation_type.in?(['sound_effect', 'speech_to_speech', 'text_to_speech', 'voice_dubbing', 'voice_isolation']) %>
+              <audio controls class="w-full">
+                <source src="<%= url %>" type="audio/mpeg">
+                Your browser does not support the audio tag.
+              </audio>
+            <% else %>
+              <a href="<%= url %>" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:text-blue-300 break-all">
+                <%= url %>
+              </a>
+            <% end %>
+
+            <div class="mt-2">
+              <a href="<%= url %>" download class="text-sm text-slate-400 hover:text-slate-300">
+                ⬇ Download
+              </a>
+            </div>
+          </div>
+        <% else %>
+          <pre class="bg-slate-900 p-4 rounded text-slate-300 text-sm overflow-x-auto"><%= JSON.pretty_generate(output) %></pre>
+        <% end %>
+      </div>
+    <% elsif @generation.failed? %>
+      <div class="bg-red-900/20 border border-red-800 rounded-lg p-4 mb-6">
+        <h2 class="text-lg font-semibold text-red-300 mb-2">Failed</h2>
+        <% if @generation.async_task&.failure %>
+          <p class="text-sm text-red-200"><%= @generation.async_task.failure %></p>
+        <% end %>
+        <% if @generation.async_task&.failure_code %>
+          <p class="text-xs text-red-300 mt-1">Code: <%= @generation.async_task.failure_code %></p>
+        <% end %>
+      </div>
+    <% elsif @generation.status == 'processing' %>
+      <div class="bg-blue-900/20 border border-blue-800 rounded-lg p-4 mb-6">
+        <p class="text-blue-300"><span class="animate-pulse">⏳</span> Generation in progress... Updates will appear automatically.</p>
+      </div>
+    <% else %>
+      <div class="mb-6">
+        <div class="bg-slate-700/50 border border-slate-600 rounded-lg p-8 text-center">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-slate-600 mb-4">
+            <span class="text-3xl animate-pulse">⏳</span>
+          </div>
+          <h3 class="text-lg font-semibold text-slate-300 mb-2">Queued for Processing</h3>
+          <p class="text-sm text-slate-400 mb-4">Your generation has been queued and will start processing shortly.</p>
+          <div class="inline-flex items-center gap-2 text-xs text-slate-500">
+            <div class="w-2 h-2 rounded-full bg-slate-500 animate-pulse"></div>
+            <span>Waiting for available capacity...</span>
+          </div>
+        </div>
+      </div>
+    <% end %>
+    </div>
+
+    <div class="border-t border-slate-700 pt-4">
+      <h2 class="text-lg font-semibold text-slate-200 mb-3">Details</h2>
+      <dl class="grid grid-cols-1 gap-2 text-sm">
+        <div class="flex gap-2">
+          <dt class="text-slate-400 font-medium w-32">Created:</dt>
+          <dd class="text-slate-300"><%= @generation.created_at.strftime("%Y-%m-%d %H:%M:%S") %></dd>
+        </div>
+        <div class="flex gap-2">
+          <dt class="text-slate-400 font-medium w-32">Updated:</dt>
+          <dd class="text-slate-300"><%= @generation.updated_at.strftime("%Y-%m-%d %H:%M:%S") %></dd>
+        </div>
+        <% if @generation.async_task&.latest_polled_at %>
+          <div class="flex gap-2">
+            <dt class="text-slate-400 font-medium w-32">Last Polled:</dt>
+            <dd class="text-slate-300" data-generation-status-target="lastPolled"><%= @generation.async_task.latest_polled_at.strftime("%Y-%m-%d %H:%M:%S") %></dd>
+          </div>
+        <% end %>
+      </dl>
+    </div>
+  </div>
+</div>

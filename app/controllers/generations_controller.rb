@@ -1,10 +1,14 @@
 # frozen_string_literal: true
 
 class GenerationsController < ApplicationController
-  before_action :setup_runway_rails, only: [:create]
+  before_action :setup_runway_rails, only: [ :create ]
 
   def index
     @generations = Generation.recent.limit(50)
+  end
+
+  def show
+    @generation = Generation.find(params[:id])
   end
 
   def text_to_video

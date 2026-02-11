@@ -1,7 +1,13 @@
 Rails.application.routes.draw do
   root "generations#index"
 
-  resources :generations, only: [:create] do
+  # Mount Action Cable for WebSocket connections
+  mount ActionCable.server => "/cable"
+
+  # Mount Mission Control for job monitoring
+  mount MissionControl::Jobs::Engine, at: "/jobs"
+
+  resources :generations, only: %i[create show] do
     collection do
       get :text_to_video
       get :image_to_video

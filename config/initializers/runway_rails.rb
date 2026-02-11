@@ -1,4 +1,8 @@
 # frozen_string_literal: true
 
-# Note: Configuration is currently handled via manual setup
-# TODO: Debug why RunwayML::Rails.configure is not available in initializer phase
+require "runway_rails"
+
+RunwayML::Rails.configure do |config|
+  config.callback_handler_class = "RunwayCallbackHandler"
+  config.async_job_queue = :default
+end

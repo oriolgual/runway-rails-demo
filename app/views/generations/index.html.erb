@@ -65,7 +65,10 @@
       <% if @generations.any? %>
         <div class="space-y-3 max-h-[600px] overflow-y-auto">
           <% @generations.each do |generation| %>
-            <div class="p-4 bg-slate-800 rounded-lg border border-slate-700">
+            <div class="p-4 bg-slate-800 rounded-lg border border-slate-700"
+                 data-controller="generation-status"
+                 data-generation-status-generation-id-value="<%= generation.id %>"
+                 data-generation-status-status-value="<%= generation.status %>">
               <div class="flex items-start justify-between mb-2">
                 <div>
                   <p class="font-semibold text-sm"><%= generation.type_label %></p>
@@ -74,20 +77,25 @@
               </div>
 
               <div class="flex items-center gap-2 mb-2">
-                <span class="text-xs px-2 py-1 rounded <%= generation.status == 'succeeded' ? 'bg-green-900 text-green-200' : generation.status == 'failed' ? 'bg-red-900 text-red-200' : generation.status == 'processing' ? 'bg-blue-900 text-blue-200' : 'bg-slate-700 text-slate-300' %>">
+                <span data-generation-status-target="status" class="text-xs px-2 py-1 rounded <%= generation.status == 'succeeded' ? 'bg-green-900 text-green-200' : generation.status == 'failed' ? 'bg-red-900 text-red-200' : generation.status == 'processing' ? 'bg-blue-900 text-blue-200' : 'bg-slate-700 text-slate-300' %>">
                   <%= generation.status.upcase %>
                 </span>
               </div>
 
-              <% if generation.succeeded? && generation.generation_result&.output %>
-                <p class="text-xs text-green-300">✓ Complete</p>
-              <% elsif generation.failed? %>
-                <p class="text-xs text-red-300">✗ <%= generation.generation_result&.failure || 'Failed' %></p>
-              <% elsif generation.status == 'processing' %>
-                <p class="text-xs text-blue-300">⏳ Polling...</p>
-              <% else %>
-                <p class="text-xs text-slate-400">ID: <%= generation.runway_task_id %></p>
-              <% end %>
+              <div data-generation-status-target="progress">
+                <div class="flex items-center gap-2">
+                  <% if generation.succeeded? && generation.async_task&.output %>
+                    <p class="text-xs text-green-300">✓ Complete</p>
+                  <% elsif generation.failed? %>
+                    <p class="text-xs text-red-300">✗ <%= generation.async_task&.failure || 'Failed' %></p>
+                  <% elsif generation.status == 'processing' %>
+                    <p class="text-xs text-blue-300"><span class="animate-pulse">⏳</span> Processing...</p>
+                  <% else %>
+                    <p class="text-xs text-slate-400">Queued...</p>
+                  <% end %>
+                  <%= link_to "View →", generation_path(generation), class: "text-xs text-blue-400 hover:text-blue-300" %>
+                </div>
+              </div>
             </div>
           <% end %>
         </div>
