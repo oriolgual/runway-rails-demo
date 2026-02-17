@@ -15,6 +15,11 @@ building a small UI for creating RunwayML generations. It supports:
 The app stores generations locally, runs async jobs with Solid Queue, and
 streams status updates over ActionCable.
 
+### Demo
+
+https://github.com/user-attachments/assets/62033c1d-5481-4dc9-b5c7-6e0d315dad59
+
+
 ## Requirements (local dev)
 
 - Ruby (see `.ruby-version`)
